@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belajar Kilat UAS DAA — Materi, Simulator &amp; Simulasi 30 Soal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Mobile Header -->
+  <header class="mobile-header">
+    <button id="menu-toggle-btn" class="icon-btn" aria-label="Buka menu navigasi">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="mobile-title">UAS DAA Studio</div>
+    <button id="mobile-cheatsheet-btn" class="pill-btn">Cheat Sheet</button>
+  </header>
+
+  <div id="sidebar-backdrop" class="backdrop hidden"></div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Navigasi Kurikulum">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-logo">$\Theta$</div>
+          <div>
+            <div class="brand-name">UAS DAA Studio</div>
+            <div class="brand-sub">Kebut 1–2 Malam • Kumulatif</div>
+          </div>
+        </div>
+
+        <div class="progress-card">
+          <div class="progress-card-row">
+            <span>Progres Kesiapan</span>
+            <strong id="overall-progress-text">0 / 6 Modul</strong>
+          </div>
+          <div class="progress-bar-track">
+            <div id="overall-progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="streak-pill" class="streak-pill">🔥 Streak: 0</span>
+            <span id="best-exam-pill" class="exam-pill">UAS: —</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="home" id="nav-home">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-text">Beranda &amp; Peta Belajar</span>
+        </button>
+
+        <div class="nav-section-label">6 Modul Kurikulum</div>
+        <div id="module-nav-list" class="module-nav-list"></div>
+
+        <div class="nav-section-label">Evaluasi &amp; Review Cepat</div>
+        <button class="nav-item nav-accent" data-view="mock-exam" id="nav-mock-exam">
+          <span class="nav-icon">📝</span>
+          <span class="nav-text">Simulasi UAS 30 Soal</span>
+        </button>
+        <button class="nav-item" id="nav-cheatsheet">
+          <span class="nav-icon">⚡</span>
+          <span class="nav-text">Cheat Sheet Cepat</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="theme-toggle-btn" class="footer-btn" title="Ganti Tema Terang/Gelap">
+          <span id="theme-icon">☀️</span>
+          <span id="theme-label">Mode Terang</span>
+        </button>
+        <button id="reset-progress-btn" class="footer-btn danger-subtle" title="Hapus seluruh progres belajar">
+          🗑️ Reset Progres
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main id="main-content" class="main-content">
+      <div id="view-container" class="view-container"></div>
+    </main>
+  </div>
+
+  <!-- Quick Cheat Sheet Drawer -->
+  <div id="cheatsheet-backdrop" class="backdrop hidden"></div>
+  <aside id="cheatsheet-drawer" class="drawer hidden" aria-label="Cheat Sheet Cepat">
+    <div class="drawer-header">
+      <div>
+        <h2>⚡ Cheat Sheet Cepat UAS DAA</h2>
+        <p class="muted-sm">Review kilat 15 menit sebelum masuk ruang ujian</p>
+      </div>
+      <button id="close-cheatsheet-btn" class="icon-btn" aria-label="Tutup Cheat Sheet">✕</button>
+    </div>
+    <div id="cheatsheet-body" class="drawer-body"></div>
+  </aside>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="data-modules.js"></script>
+  <script src="data-quizzes.js"></script>
+  <script src="simulators.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
