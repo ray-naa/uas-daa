@@ -540,6 +540,190 @@ html, body {
   color: var(--amber);
 }
 
+.tag.rose {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.tag.sky {
+  background: var(--sky-soft);
+  color: var(--sky);
+}
+
+/* Scannable Concept & Comparison Grids */
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.concept-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+
+.concept-card-title {
+  font-weight: 800;
+  font-size: 0.94rem;
+  color: var(--text);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.concept-card p, .concept-card ul {
+  margin: 0;
+  font-size: 0.89rem;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+
+.concept-card ul {
+  padding-left: 18px;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+
+.compare-box {
+  border-radius: var(--radius-sm);
+  padding: 15px 17px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.compare-box.good {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: var(--emerald-soft);
+}
+
+.compare-box.bad {
+  border-color: rgba(244, 63, 94, 0.45);
+  background: var(--rose-soft);
+}
+
+.compare-box-title {
+  font-weight: 800;
+  font-size: 0.93rem;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.compare-box ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.89rem;
+}
+
+.pill-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.pill-step {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+/* Halaman Hafalan */
+.hafalan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.hafalan-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hafalan-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.hafalan-card-title {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--text);
+  margin: 0;
+}
+
+.hafalan-secret {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  transition: filter 0.22s ease, opacity 0.22s ease, border-color 0.22s ease;
+}
+
+.hafalan-secret ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.hafalan-secret li {
+  margin-bottom: 6px;
+}
+
+.hafalan-secret li:last-child {
+  margin-bottom: 0;
+}
+
+.blur-mode .hafalan-secret {
+  filter: blur(7px);
+  user-select: none;
+  cursor: pointer;
+  border-color: rgba(99, 102, 241, 0.45);
+  position: relative;
+}
+
+.blur-mode .hafalan-secret.revealed {
+  filter: none;
+  user-select: text;
+  cursor: default;
+  border-color: var(--emerald);
+}
+
+.hafalan-hint {
+  font-size: 0.78rem;
+  color: var(--amber);
+  font-weight: 700;
+  display: none;
+}
+
+.blur-mode .hafalan-hint {
+  display: block;
+}
+
+.blur-mode .hafalan-card.is-revealed .hafalan-hint {
+  display: none;
+}
+
 .module-header h1 {
   margin: 0 0 8px;
   font-size: 1.75rem;

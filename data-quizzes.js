@@ -72,6 +72,20 @@ window.DAA_MODULE_QUIZZES = {
       ],
       correctIndex: 2,
       explanation: String.raw`<strong>Jawaban benar: C ($2^{2n} \notin O(2^n)$, sedangkan $2^{n+5} \in \Theta(2^n)$).</strong><br>Jangan terkecoh bentuk pangkatnya! $2^{2n} = (2^2)^n = 4^n$, yang tumbuh jauh lebih cepat daripada $2^n$ (rasionya $4^n / 2^n = 2^n \to \infty$), sehingga $2^{2n} \notin O(2^n)$. Sementara itu, $2^{n+5} = 2^5 \cdot 2^n = 32 \cdot 2^n$: angka $32$ hanyalah konstanta pengali sehingga $2^{n+5}$ seorde persis dengan $\Theta(2^n)$.`
+    },
+    {
+      id: "m1-q6",
+      moduleId: 1,
+      category: "Teori",
+      question: String.raw`Pada algoritma Fibonacci iteratif untuk menghitung suku ke-$n$ ($f_n$), berapakah kompleksitas waktunya jika kita membandingkan model <strong>Unit-Cost</strong> (penjumlahan dianggap $O(1)$) melawan model <strong>Bit-Cost</strong> (memperhitungkan jumlah bit angka yang terus membesar)?`,
+      options: [
+        String.raw`Unit-cost $\Theta(\log n)$ dan bit-cost $\Theta(n)$`,
+        String.raw`Unit-cost $\Theta(n)$ dan bit-cost $\Theta(n^2)$`,
+        String.raw`Keduanya sama-sama $\Theta(n)$ karena hanya memakai satu loop`,
+        String.raw`Unit-cost $\Theta(n)$ dan bit-cost $\Theta(\phi^n)$`
+      ],
+      correctIndex: 1,
+      explanation: String.raw`<strong>Jawaban benar: B (Unit-cost $\Theta(n)$ dan bit-cost $\Theta(n^2)$).</strong><br>Ini adalah contoh klasik di slide 1.5 kapan asumsi operasi elementer $O(1)$ gugur! Dalam model unit-cost, loop berjalan $n$ kali sehingga $\Theta(n)$ penjumlahan. Namun nilai $f_n \approx \phi^n$ (di mana $\phi = \frac{1+\sqrt{5}}{2}$) memerlukan $\Theta(n)$ bit untuk disimpan, sehingga tiap penjumlahan berbiaya $\Theta(n)$ bit dan totalnya $n \times \Theta(n) = \Theta(n^2)$.`
     }
   ],
   2: [
@@ -867,5 +881,148 @@ if x &lt; T[k] then j &lt;- k - 1 else i &lt;- k</pre>Jika baris pertama salah k
     ],
     correctIndex: 1,
     explanation: String.raw`<strong>Jawaban benar: B ($0{,}0345$).</strong><br>Berbeda dengan Viterbi yang memakai $\max$, algoritma Forward <strong>menjumlahkan</strong> semua jalur yang masuk ke state $H$:<br>$f_H(2) = f_H(1)\cdot p_{HH} \cdot e_H(\text{G}) + f_L(1)\cdot p_{LH} \cdot e_H(\text{G})$<br>$= (0{,}15 \times 0{,}5 \times 0{,}3) + (0{,}1 \times 0{,}4 \times 0{,}3) = 0{,}0225 + 0{,}0120 = 0{,}0345$ (persis seperti angka di slide 13!).`
+  },
+  // TAMBAHAN KISI-KISI: OPERASI ELEMENTER (3 soal)
+  {
+    id: "u31",
+    moduleId: 1,
+    category: "Teori",
+    question: String.raw`Dalam analisis efisiensi algoritma (teori <em>elementary operations</em>), apa yang dimaksud dengan <strong>Barometer Instruction</strong>?`,
+    options: [
+      "Instruksi pertama yang dijalankan saat program dimulai (inisialisasi variabel)",
+      "Satu instruksi kunci di dalam loop terdalam yang jumlah eksekusinya menentukan orde kompleksitas seluruh algoritma",
+      "Instruksi percabangan <code>if</code> yang hanya dijalankan sekali di luar loop",
+      "Operasi khusus untuk mengukur waktu eksekusi dalam satuan milidetik"
+    ],
+    correctIndex: 1,
+    explanation: String.raw`<strong>Jawaban benar: B (Instruksi kunci di dalam loop terdalam yang mewakili orde waktu algoritma).</strong><br>Contoh di buku Brassard: pada Insertion Sort, kondisi pengujian loop <code>while</code> adalah barometer yang tepat baik untuk <em>worst-case</em> ($\Theta(n^2)$) maupun <em>best-case</em> ($\Theta(n)$), karena seluruh instruksi lain di dalam loop dieksekusi sebanding dengannya.`
+  },
+  {
+    id: "u32",
+    moduleId: 1,
+    category: "Analitikal",
+    question: String.raw`Pada slide <em>Fundamentals of Algorithmics</em> Bagian 1.5, mengapa pertumbuhan deret Fibonacci $f_n = f_{n-1} + f_{n-2}$ sering dipakai sebagai contoh gugurnya asumsi bahwa setiap penjumlahan bernilai $O(1)$?`,
+    options: [
+      "Karena jumlah digit/bit bilangan Fibonacci tumbuh linear $\Theta(n)$, sehingga penjumlahan bilangan besar itu tidak lagi konstan",
+      "Karena operasi penjumlahan pada CPU selalu lebih lambat daripada perkalian",
+      "Karena deret Fibonacci menghasilkan bilangan pecahan desimal tak hingga",
+      "Karena loop iteratif Fibonacci tidak dapat ditulis tanpa rekursi"
+    ],
+    correctIndex: 0,
+    explanation: String.raw`<strong>Jawaban benar: A (Jumlah bit $f_n$ tumbuh linear $\Theta(n)$).</strong><br>Karena $f_n \approx \phi^n / \sqrt{5}$ (di mana $\phi = \frac{1+\sqrt{5}}{2}$ dan $n$ indeks suku), panjang representasi binernya adalah $\lg(f_n) \in \Theta(n)$ bit. Begitu ukuran bit melampaui <em>word size</em> komputer, satu kali penjumlahan butuh waktu $\Theta(n)$ bit, sehingga Fibonacci iteratif berubah dari $\Theta(n)$ (unit-cost) menjadi $\Theta(n^2)$ (bit-cost).`
+  },
+  {
+    id: "u33",
+    moduleId: 1,
+    category: "Teori",
+    question: String.raw`Manakah operasi berikut yang <strong>BUKAN</strong> termasuk <em>elementary operation</em> berbiaya konstan $O(1)$ dalam model analisis algoritma standar?`,
+    options: [
+      "Membandingkan dua bilangan bulat 32-bit ($a < b$)",
+      "Mengakses elemen larik melalui indeks (<code>T[i]</code>)",
+      "Mengisi nilai baru ke suatu variabel (<em>assignment</em>)",
+      "Mengurutkan larik berisi $n$ elemen secara menaik (<code>sort(T)</code>)"
+    ],
+    correctIndex: 3,
+    explanation: String.raw`<strong>Jawaban benar: D (Mengurutkan larik berisi $n$ elemen).</strong><br>Operasi elementer adalah operasi primitif berukuran tetap (aritmetika kecil, perbandingan, <em>assignment</em>, akses indeks array, <code>return</code>) yang memakan waktu $O(1)$. Sebaliknya, <code>sort(T)</code> adalah prosedur yang waktunya bergantung pada $n$ (minimal $\Omega(n \log n)$ untuk perbandingan umum).`
+  },
+  // TAMBAHAN KISI-KISI: DIVIDE & CONQUER (2 soal)
+  {
+    id: "u34",
+    moduleId: 3,
+    category: "Teori",
+    question: String.raw`Mengacu pada Bab 4 buku Brassard &amp; Bratley, mengapa <strong>Binary Search</strong> dan <strong>Modular Exponentiation (<code>dexpo</code>)</strong> secara teknis disebut sebagai <em>simplification</em> alih-alih <em>divide-and-conquer</em> murni?`,
+    options: [
+      "Karena keduanya tidak pernah memakai variabel bertipe array",
+      "Karena pada setiap langkahnya hanya ada tepat $k = 1$ pemanggilan rekursif terhadap satu sub-instansi yang lebih kecil (tidak menggabung $\ge 2$ cabang)",
+      "Karena keduanya memiliki kompleksitas waktu eksponensial",
+      "Karena keduanya selalu lebih lambat daripada pencarian berurutan"
+    ],
+    correctIndex: 1,
+    explanation: String.raw`<strong>Jawaban benar: B (Hanya memanggil tepat $k = 1$ sub-instansi per langkah).</strong><br>Pada <em>divide-and-conquer</em> sejati seperti Merge Sort ($k=2$) atau Karatsuba ($k=3$), masalah dipecah ke beberapa cabang lalu subsolusinya digabungkan. Pada Binary Search dan <code>dexpo</code>, kita cukup menyederhanakan instansi menjadi satu sub-instansi setengah ukuran dan langsung mengembalikan hasilnya ($k = 1$).`
+  },
+  {
+    id: "u35",
+    moduleId: 3,
+    category: "Analitikal",
+    question: String.raw`Apabila algoritma <strong>Quicksort</strong> versi Hoare (yang memilih elemen pertama sub-array sebagai pivot) dijalankan pada larik berukuran $n$ yang <strong>sudah terurut menaik</strong> (<em>already sorted</em>), berapakah kompleksitas waktu yang terjadi?`,
+    options: [
+      String.raw`$\Theta(n)$ karena tidak ada elemen yang ditukar`,
+      String.raw`$\Theta(n \log n)$ karena larik sudah rapi`,
+      String.raw`$\Theta(n^2)$ karena setiap partisi menghasilkan sub-array timpang ($0$ dan $n-1$ elemen)`,
+      String.raw`$\Theta(\log n)$ karena pivot langsung berada di ujung`
+    ],
+    correctIndex: 2,
+    explanation: String.raw`<strong>Jawaban benar: C ($\Theta(n^2)$).</strong><br>Ini adalah skenario <em>worst-case</em> klasik Quicksort! Karena pivot selalu elemen terkecil (elemen pertama pada larik yang sudah terurut naik), semua $n-1$ elemen lain berada di kanan pivot. Pohon rekursinya miring setinggi $n$ tingkat dengan kerja partisi $n + (n-1) + \dots + 1 \in \Theta(n^2)$.`
+  },
+  // TAMBAHAN KISI-KISI: DP & HMM BLOK TERBESAR (5 soal)
+  {
+    id: "u36",
+    moduleId: 6,
+    category: "Analitikal",
+    question: String.raw`Pada algoritma Dynamic Programming untuk masalah <strong>Making Change</strong> (menukar uang senilai $N$ menggunakan $n$ jenis koin, Brassard hal. 265), berapakah kompleksitas waktu untuk mengisi tabel DP serta melacak balik (<em>backtracking</em>) jenis koin yang dipakai?`,
+    options: [
+      String.raw`Isi tabel $\Theta(n + N)$ dan backtracking $\Theta(nN)$`,
+      String.raw`Isi tabel $\Theta(nN)$ dan backtracking $\Theta(n + c[n, N])$ (di mana $c[n,N]$ jumlah minimum koin)`,
+      String.raw`Isi tabel $\Theta(2^n)$ dan backtracking $\Theta(n)$`,
+      String.raw`Isi tabel $\Theta(N \log n)$ dan backtracking $\Theta(1)$`
+    ],
+    correctIndex: 1,
+    explanation: String.raw`<strong>Jawaban benar: B (Isi tabel $\Theta(nN)$ dan backtracking $\Theta(n + c[n, N])$).</strong><br>Tabel DP berukuran $n$ baris (jenis koin) dikali $N + 1$ kolom (nilai uang $0 \dots N$), sehingga butuh $\Theta(nN)$ untuk mengisinya. Untuk melacak balik koin apa saja yang terpilih dari $c[n, N]$ ke $c[0, 0]$, kita melangkah paling banyak $n - 1$ kali ke atas dan $c[n, N]$ kali ke kiri, memakan waktu $\Theta(n + c[n, N])$.`
+  },
+  {
+    id: "u37",
+    moduleId: 6,
+    category: "Analitikal",
+    question: String.raw`Algoritma Dynamic Programming <strong>Floyd–Warshall</strong> mencari jarak terpendek antar semua pasangan simpul (<em>All-Pairs Shortest Path</em>) pada graf berarah berbobot berisi $n$ simpul dengan aturan $D_k[i, j] = \min\bigl(D_{k-1}[i, j],\; D_{k-1}[i, k] + D_{k-1}[k, j]\bigr)$ (di mana $D_k[i, j]$ jarak $i \to j$ lewat perantara $\{1,\dots,k\}$). Berapakah kompleksitas waktunya?`,
+    options: [
+      String.raw`$\Theta(n^2)$`,
+      String.raw`$\Theta(n^2 \log n)$`,
+      String.raw`$\Theta(n^3)$`,
+      String.raw`$\Theta(2^n)$`
+    ],
+    correctIndex: 2,
+    explanation: String.raw`<strong>Jawaban benar: C ($\Theta(n^3)$).</strong><br>Sesuai Brassard hal. 268: terdapat $n$ iterasi untuk simpul perantara $k \in \{1, \dots, n\}$, dan pada setiap iterasi kita memperbarui seluruh $n \times n$ entri matriks $(i, j)$ dalam waktu konstan per sel. Jadi total waktunya adalah $n \times n \times n = \Theta(n^3)$.`
+  },
+  {
+    id: "u38",
+    moduleId: 6,
+    category: "Teori",
+    question: String.raw`Berdasarkan materi referensi <em>CP-Algorithms</em> mengenai <strong>Longest Increasing Subsequence (LIS)</strong>, teknik apakah yang digunakan untuk mempercepat kompleksitas waktu LIS dari $O(n^2)$ menjadi <strong>$O(n \log n)$</strong> (di mana $n$ panjang larik)?`,
+    options: [
+      "Mengurutkan larik input terlebih dahulu dengan Merge Sort lalu mencari LCS-nya",
+      "Menyimpan elemen akhir terkecil untuk tiap panjang LIS pada array bantu (<code>tails</code>/<code>d</code>) dan memperbaruinya dengan <strong>Binary Search</strong>",
+      "Mengganti pendekatan DP menjadi algoritma Greedy murni",
+      "Memakai perkalian matriks Strassen untuk menghitung panjang subsekuens"
+    ],
+    correctIndex: 1,
+    explanation: String.raw`<strong>Jawaban benar: B (Array bantu elemen akhir terkecil + Binary Search).</strong><br>Karena nilai elemen akhir terkecil untuk subsekuens meningkat sepanjang $l$ (array <code>d[l]</code>) selalu terurut menaik secara ketat, pencarian posisi untuk setiap elemen baru bisa dilakukan dengan <em>Binary Search</em> dalam $O(\log n)$, sehingga totalnya turun dari $O(n^2)$ menjadi $O(n \log n)$.`
+  },
+  {
+    id: "u39",
+    moduleId: 6,
+    category: "Studi Kasus",
+    question: String.raw`Pada slide contoh DNA algoritma <strong>Viterbi (HMM)</strong> dengan sekuens observasi <code>GGCACTGAA</code> dan dua <em>hidden states</em> ($H$ = high GC, $L$ = low GC), hasil pelacakan balik (<em>backtracking</em>) dari skor $\log_2$ tertinggi di kolom terakhir ($-24{,}49$) menghasilkan jalur state paling mungkin berupa…`,
+    options: [
+      "<code>HHHHHHHHH</code>",
+      "<code>LLLLLLLLL</code>",
+      "<code>HHHLLLLLL</code>",
+      "<code>LLHHHHLLL</code>"
+    ],
+    correctIndex: 2,
+    explanation: String.raw`<strong>Jawaban benar: C (<code>HHHLLLLLL</code>).</strong><br>Sesuai slide 10 <em>HMM Example-Viterbi-DNA</em>: skor tertinggi di huruf terakhir <code>A</code> ada di state $L$ ($-24{,}49$, peluang $2^{-24{,}49} \approx 4{,}25 \times 10^{-8}$). Ketika ditelusuri mundur mengikuti panah $\max$, tiga nukleotida pertama <code>GGC</code> berasal dari state $H$ (kaya GC), lalu berpindah ke state $L$ untuk enam nukleotida sisanya (<code>ACTGAA</code>), membentuk jalur <code>HHHLLLLLL</code>. (Sedangkan <code>LLHHHHLLL</code> hanyalah contoh jalur acak di slide 2).`
+  },
+  {
+    id: "u40",
+    moduleId: 6,
+    category: "Teori",
+    question: String.raw`Pada ringkasan slide <em>HMM Summary</em>, apabila kita belum mengetahui parameter probabilitas transisi dan emisi dari sebuah model HMM dan ingin melatihnya (<em>training</em>) dari sekumpulan sekuens tanpa alignment, algoritma apakah yang digunakan?`,
+    options: [
+      "Algoritma Viterbi",
+      "Algoritma Baum–Welch (atau Baldi–Chauvin)",
+      "Algoritma Dijkstra",
+      "Algoritma Karatsuba"
+    ],
+    correctIndex: 1,
+    explanation: String.raw`<strong>Jawaban benar: B (Algoritma Baum–Welch).</strong><br>Di slide 19 dijelaskan pembagian tugas algoritma HMM secara tegas: <strong>Viterbi</strong> mencari 1 jalur state terbaik, <strong>Forward/Backward</strong> menghitung total probabilitas $P(S)$ dari parameter yang sudah ada, sedangkan <strong>Baum–Welch</strong> (kasus khusus <em>Expectation-Maximization</em>) melatih/mengestimasi parameter probabilitas transisi dan emisi HMM hingga mencapai <em>local maximum likelihood</em>.`
   }
 ];
