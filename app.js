@@ -111,7 +111,7 @@
       el.style.opacity = "0";
       el.style.transition = "opacity 0.3s ease";
       setTimeout(() => el.remove(), 320);
-    }, 3200);
+    }, 3000);
   }
 
   function recordQuestionResult(qId, isCorrect) {
@@ -120,7 +120,7 @@
       state.wrongQuestionIds = state.wrongQuestionIds.filter((id) => id !== qId);
       if (state.streak > 0 && state.streak % 3 === 0) {
         launchConfetti(60);
-        showToast(`🔥 ${state.streak}x Jawaban Benar Beruntun! Mantap!`);
+        showToast(`🔥 ${state.streak}x Benar Beruntun!`);
       }
     } else {
       state.streak = 0;
@@ -132,7 +132,7 @@
   }
 
   // =========================================================
-  // Theme & Navigation
+  // Theme & Sidebar Navigation
   // =========================================================
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
@@ -141,10 +141,10 @@
     if (icon && label) {
       if (state.theme === "dark") {
         icon.textContent = "☀️";
-        label.textContent = "Mode Terang";
+        label.textContent = "Terang";
       } else {
         icon.textContent = "🌙";
-        label.textContent = "Mode Gelap";
+        label.textContent = "Gelap";
       }
     }
   }
@@ -156,9 +156,9 @@
         const isActive = currentView.type === "module" && currentView.moduleId === m.id;
         return `
           <button class="nav-item ${isActive ? "active" : ""}" data-module-id="${m.id}">
-            <span class="nav-icon">${m.id}️⃣</span>
+            <span class="nav-chip">0${m.id}</span>
             <span class="nav-text">${m.shortTitle}</span>
-            <span class="status-dot ${isDone ? "done" : "todo"}">${isDone ? "✓" : "•"}</span>
+            ${isDone ? `<span class="nav-done-check" title="Sudah dipahami">✓</span>` : ""}
           </button>
         `;
       })
@@ -172,28 +172,19 @@
 
     const progText = document.getElementById("overall-progress-text");
     const progFill = document.getElementById("overall-progress-fill");
-    const streakPill = document.getElementById("streak-pill");
-    const bestExamPill = document.getElementById("best-exam-pill");
 
-    if (progText) progText.textContent = `${doneCount} / ${total} Modul`;
+    if (progText) progText.textContent = `${doneCount}/${total} selesai`;
     if (progFill) progFill.style.width = `${pct}%`;
-    if (streakPill) streakPill.textContent = `🔥 Streak: ${state.streak}`;
-    if (bestExamPill) {
-      bestExamPill.textContent = state.bestExamPct !== null ? `UAS: ${state.bestExamPct}%` : "UAS: —";
-    }
 
     const navList = document.getElementById("module-nav-list");
     if (navList) {
-      // Urutan sesuai kisi-kisi: Prioritas Utama (Pasca-UTS: Greedy 4, Graf 5, DP 6, D&C 3) & Pra-UTS (1, 2)
-      const pascaOrder = [4, 5, 6, 3];
-      const praOrder = [1, 2];
-      const pascaMods = pascaOrder.map((id) => window.DAA_MODULES.find((m) => m.id === id)).filter(Boolean);
-      const praMods = praOrder.map((id) => window.DAA_MODULES.find((m) => m.id === id)).filter(Boolean);
+      const pascaMods = [4, 5, 6, 3].map((id) => window.DAA_MODULES.find((m) => m.id === id)).filter(Boolean);
+      const praMods = [1, 2].map((id) => window.DAA_MODULES.find((m) => m.id === id)).filter(Boolean);
 
       navList.innerHTML = `
-        <div class="nav-section-label">🔥 Prioritas Utama (Pasca-UTS)</div>
+        <div class="nav-section-label">Prioritas (Pasca-UTS)</div>
         ${renderNavGroup(pascaMods)}
-        <div class="nav-section-label">📌 Pra-UTS (Sesuai Kisi-Kisi)</div>
+        <div class="nav-section-label">Pra-UTS (Kisi-Kisi)</div>
         ${renderNavGroup(praMods)}
       `;
 
@@ -229,99 +220,70 @@
   }
 
   // =========================================================
-  // Home Dashboard (Sesuai Kisi-Kisi Resmi)
+  // Home Dashboard (High Signal-to-Noise Ratio)
   // =========================================================
+  function renderModuleCards(ids) {
+    return ids
+      .map((id) => window.DAA_MODULES.find((m) => m.id === id))
+      .filter(Boolean)
+      .map((m) => {
+        const isDone = state.understoodModules.includes(m.id);
+        const bestQ = state.moduleQuizBest[m.id];
+        const tagCls = m.id === 6 ? "rose" : m.kisiGroup === "pasca" ? "emerald" : "sky";
+        return `
+          <div class="module-card" data-open-module="${m.id}">
+            <div>
+              <div class="module-card-top">
+                <span class="tag ${tagCls}">${m.kisiTag}</span>
+                <span class="muted-sm">${isDone ? "✓ Paham" : m.estTime}</span>
+              </div>
+              <h3>${m.title}</h3>
+              <p>${m.summary}</p>
+            </div>
+            <div class="module-card-footer">
+              <span>${bestQ !== undefined ? `Kuis: <strong>${bestQ}%</strong>` : "Belum kuis"}</span>
+              <strong style="color:var(--primary-hover)">Buka →</strong>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
   function renderHome(container) {
-    const done = state.understoodModules.length;
     const wrongCount = state.wrongQuestionIds.length;
 
     container.innerHTML = String.raw`
       <div class="hero-card">
-        <span class="hero-badge">🎯 Update Kisi-Kisi Resmi: Pilgan 30/40 Soal (Pasca-UTS + Operasi Elementer)</span>
-        <h1>Belajar Kilat UAS DAA + Halaman Hafalan</h1>
+        <div class="eyebrow">Kisi-Kisi UAS • Pilgan 30/40 Soal</div>
+        <h1>Fokus Materi &amp; Latihan UAS DAA</h1>
         <p style="margin:0;color:var(--text-soft)">
-          Materi sudah diringkas jadi kartu konsep yang enak dibaca, lengkap dengan <strong>Halaman Hafalan</strong> (mode blur untuk tes ingatan), 6 simulator interaktif, serta <strong>40 soal latihan</strong> dengan feedback benar/salah &amp; pembahasan instan!
+          Materi diringkas agar cepat dipahami, lengkap dengan Halaman Hafalan rumus dan 40 soal latihan dengan pembahasan instan.
         </p>
         <div class="hero-actions">
-          <button class="btn btn-primary" id="home-exam-btn">📝 Latihan 40 Soal (Langsung Pembahasan)</button>
-          <button class="btn btn-emerald" id="home-hafalan-btn">🧠 Buka Halaman Hafalan</button>
-          <button class="btn btn-outline" id="home-dp-btn">🔥 Mulai Blok Terbesar (DP &amp; HMM)</button>
-          ${wrongCount > 0 ? `<button class="btn btn-outline" id="home-review-wrong-btn">🔁 Review ${wrongCount} Soal Salah</button>` : ""}
+          <button class="btn btn-primary" id="home-exam-btn">Latihan 40 Soal</button>
+          <button class="btn btn-emerald" id="home-hafalan-btn">Buka Halaman Hafalan</button>
+          ${wrongCount > 0 ? `<button class="btn btn-outline" id="home-review-wrong-btn">Review ${wrongCount} Soal Salah</button>` : ""}
         </div>
       </div>
 
-      <div class="section-card">
-        <h2>📌 Peta Belajar Sesuai Kisi-Kisi</h2>
-        <div class="concept-grid">
-          <div class="concept-card">
-            <div class="concept-card-title">🔥 1. Dynamic Programming (Blok Terbesar)</div>
-            <p>Principle of Optimality (+ kasus gagalnya), Making Change, 0/1 &amp; Unbounded Knapsack, Floyd–Warshall, LIS ($O(n^2)$ &amp; $O(n\log n)$), LCS, Matrix Chain, Multistage Graph, dan HMM Viterbi/Forward.</p>
-          </div>
-          <div class="concept-card">
-            <div class="concept-card-title">🔥 2. Greedy &amp; Graf (MST + Dijkstra)</div>
-            <p>Greedy Choice &amp; kapan Greedy gagal, tugas SPBU Farthest Reach, Prim vs Kruskal (Union-Find), Dijkstra (wajib bobot $\ge 0$), serta perbandingan kompleksitas $O(V^2)$ vs Heap.</p>
-          </div>
-          <div class="concept-card">
-            <div class="concept-card-title">🔥 3. Divide &amp; Conquer (Materi Terakhir)</div>
-            <p>Threshold $n_0$, Binary Search (<em>simplification</em>), Merge Sort vs Quicksort, Median of Medians $O(n)$, Karatsuba $O(n^{1.59})$, ModExp $O(\log A)$, dan Strassen $O(n^{2.81})$.</p>
-          </div>
-          <div class="concept-card">
-            <div class="concept-card-title">📌 4. Pra-UTS: Operasi Elementer (Lengkap)</div>
-            <p>Definisi operasi $O(1)$, <strong>Barometer Instruction</strong>, kapan asumsi $O(1)$ gugur (Fibonacci unit-cost $\Theta(n)$ vs bit-cost $\Theta(n^2)$), plus versi ringkas Asimtotik &amp; Rekurensi.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-card">
-        <h2>🏆 Lencana Pencapaian (<em>Badges</em>)</h2>
-        <div class="badges-row">
-          ${window.DAA_MODULES.map((m) => {
-            const unlocked = state.understoodModules.includes(m.id);
-            return `<span class="badge-chip ${unlocked ? "unlocked" : ""}">${unlocked ? "✅" : "🔒"} ${m.badge}</span>`;
-          }).join("")}
-          <span class="badge-chip ${state.bestExamPct !== null && state.bestExamPct >= 80 ? "unlocked" : ""}">
-            ${state.bestExamPct !== null && state.bestExamPct >= 80 ? "✅" : "🔒"} Siap Tempur UAS (≥80%)
-          </span>
-        </div>
-      </div>
-
-      <h2 style="margin:22px 0 8px">📚 Pilih Modul (Diurutkan dari Prioritas Kisi-Kisi)</h2>
+      <div class="home-group-title">Prioritas Utama — Pasca-UTS</div>
       <div class="module-grid">
-        ${[4, 5, 6, 3, 1, 2]
-          .map((id) => window.DAA_MODULES.find((m) => m.id === id))
-          .filter(Boolean)
-          .map((m) => {
-            const isDone = state.understoodModules.includes(m.id);
-            const bestQ = state.moduleQuizBest[m.id];
-            const tagCls = m.id === 6 ? "rose" : m.kisiGroup === "pasca" ? "emerald" : "sky";
-            return `
-              <div class="module-card" data-open-module="${m.id}">
-                <div>
-                  <div class="module-card-top">
-                    <span class="tag ${tagCls}">${m.kisiBadge}</span>
-                    <span class="status-dot ${isDone ? "done" : "todo"}">${isDone ? "✓ Paham" : m.estTime}</span>
-                  </div>
-                  <h3>Modul ${m.id}: ${m.title}</h3>
-                  <p>${m.summary}</p>
-                </div>
-                <div class="module-card-footer">
-                  <span>Mini-Quiz: ${bestQ !== undefined ? `<strong>${bestQ}%</strong>` : "Belum dicoba"}</span>
-                  <strong style="color:var(--primary-hover)">Buka Modul →</strong>
-                </div>
-              </div>
-            `;
-          })
-          .join("")}
+        ${renderModuleCards([6, 4, 5, 3])}
+      </div>
+
+      <div class="home-group-title">Pra-UTS — Sesuai Kisi-Kisi</div>
+      <div class="module-grid">
+        ${renderModuleCards([1, 2])}
       </div>
     `;
 
     container.querySelector("#home-exam-btn")?.addEventListener("click", () => {
       currentView = { type: "mock-exam", moduleId: 1 };
       updateSidebarStats();
-      runExamSession(container, window.DAA_MOCK_EXAM, "practice", "Latihan UAS 40 Soal — Feedback Langsung");
+      runExamSession(container, window.DAA_MOCK_EXAM, "practice", "Latihan UAS 40 Soal");
     });
     container.querySelector("#home-hafalan-btn")?.addEventListener("click", () => navigateTo("hafalan"));
-    container.querySelector("#home-dp-btn")?.addEventListener("click", () => navigateTo("module", 6));
     container.querySelector("#home-review-wrong-btn")?.addEventListener("click", () => startWrongReview(container));
     container.querySelectorAll("[data-open-module]").forEach((card) => {
       card.addEventListener("click", () => navigateTo("module", parseInt(card.dataset.openModule, 10)));
@@ -331,14 +293,14 @@
   }
 
   // =========================================================
-  // Halaman Hafalan (Rumus, Kompleksitas & Jebakan)
+  // Halaman Hafalan (Single-Column, Scannable, Zero Clutter)
   // =========================================================
   function renderHafalan(container) {
     let activeCat = "all";
     let blurMode = false;
 
     const cats = [
-      { id: "all", label: "Semua Kartu (10)" },
+      { id: "all", label: "Semua (10)" },
       { id: "operasi", label: "Operasi Elementer" },
       { id: "asimtotik", label: "Asimtotik & Rekurensi" },
       { id: "dnc", label: "Divide & Conquer" },
@@ -355,21 +317,18 @@
 
       container.innerHTML = `
         <div class="module-header">
-          <div class="module-meta-row">
-            <span class="tag emerald">Ringkas • Jelas • Lengkap</span>
-            <span class="tag amber">Cocok untuk Review Cepat</span>
-          </div>
-          <h1>🧠 Halaman Hafalan Rumus, Kompleksitas &amp; Jebakan</h1>
-          <p class="muted" style="margin:0">
-            Semua rumus wajib, kompleksitas algoritma, angka kunci tugas, dan jebakan pilgan dirangkum padat di sini. Nyalakan <strong>Mode Uji Hafalan</strong> untuk nge-blur isinya dan tes ingatanmu!
+          <div class="eyebrow">Halaman Hafalan Cepat</div>
+          <h1>Rumus Wajib, Kompleksitas &amp; Jebakan</h1>
+          <p class="muted" style="margin:0 0 16px">
+            Ringkas dan lengkap untuk review sebelum ujian. Aktifkan mode blur jika ingin mengetes ingatanmu.
           </p>
-          <div class="hero-actions">
-            <button id="toggle-blur-btn" class="btn ${blurMode ? "btn-primary" : "btn-emerald"}">
-              ${blurMode ? "👁️ Matikan Mode Blur (Tampilkan Semua)" : "🙈 Mode Uji Hafalan (Blur Jawaban)"}
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button id="toggle-blur-btn" class="btn btn-sm ${blurMode ? "btn-primary" : "btn-emerald"}">
+              ${blurMode ? "Matikan Mode Blur" : "Mode Uji Hafalan (Blur)"}
             </button>
             ${
               blurMode
-                ? `<button id="reveal-all-btn" class="btn btn-outline">🔓 Buka Semua Kartu</button>`
+                ? `<button id="reveal-all-btn" class="btn btn-outline btn-sm">Buka Semua Kartu</button>`
                 : ""
             }
           </div>
@@ -384,7 +343,7 @@
             .join("")}
         </div>
 
-        <div class="hafalan-grid ${blurMode ? "blur-mode" : ""}">
+        <div class="hafalan-stack ${blurMode ? "blur-mode" : ""}">
           ${items
             .map(
               (item) => `
@@ -393,7 +352,7 @@
                 <h3 class="hafalan-card-title">${item.title}</h3>
                 <span class="tag">${item.catLabel}</span>
               </div>
-              <div class="hafalan-hint">👆 Klik kotak di bawah untuk membuka hafalan</div>
+              <div class="hafalan-hint">Klik area terblur untuk membuka hafalan</div>
               <div class="hafalan-secret">${item.formula}</div>
             </div>
           `
@@ -435,22 +394,17 @@
   }
 
   // =========================================================
-  // Module View + Embedded Simulator + Mini-Quiz
+  // Module View (Clean Editorial Flow — No Nested Boxes)
   // =========================================================
   function renderModule(container, moduleId) {
     const mod = window.DAA_MODULES.find((m) => m.id === moduleId);
     if (!mod) return;
     const isDone = state.understoodModules.includes(mod.id);
-    const bestQ = state.moduleQuizBest[mod.id];
 
     container.innerHTML = `
       <div class="module-header">
-        <div class="module-meta-row">
-          <span class="tag">Modul ${mod.id} dari 6</span>
-          <span class="tag ${mod.id === 6 ? "rose" : "sky"}">${mod.kisiBadge}</span>
-          <span class="tag amber">⏱️ Estimasi ${mod.estTime}</span>
-          ${isDone ? `<span class="tag emerald understood-tag">✅ Sudah Dipahami</span>` : ""}
-          ${bestQ !== undefined ? `<span class="tag">Skor Mini-Quiz Terbaik: ${bestQ}%</span>` : ""}
+        <div class="eyebrow" id="mod-eyebrow">
+          MODUL ${mod.id} • ${mod.kisiTag.toUpperCase()} • ${mod.estTime.toUpperCase()}${isDone ? " • ✓ SUDAH PAHAM" : ""}
         </div>
         <h1>${mod.title}</h1>
         <p class="muted" style="margin:0">${mod.summary}</p>
@@ -460,7 +414,7 @@
         ${mod.sections
           .map(
             (s) => `
-          <section class="section-card">
+          <section class="module-section">
             <h2>${s.title}</h2>
             ${s.html}
           </section>
@@ -474,14 +428,14 @@
 
       <div class="module-action-bar">
         <button id="mark-understood-btn" class="btn ${isDone ? "btn-outline" : "btn-emerald"}">
-          ${isDone ? "✅ Sudah Ditandai Paham" : "🎉 Aku Sudah Paham Modul Ini"}
+          ${isDone ? "✓ Sudah Ditandai Paham" : "Tandai Modul Paham"}
         </button>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           ${mod.id > 1 ? `<button id="prev-mod-btn" class="btn btn-outline">← Modul ${mod.id - 1}</button>` : ""}
           ${
             mod.id < 6
-              ? `<button id="next-mod-btn" class="btn btn-primary">Lanjut ke Modul ${mod.id + 1} →</button>`
-              : `<button id="go-final-exam-btn" class="btn btn-primary">📝 Lanjut ke Simulasi UAS 40 Soal →</button>`
+              ? `<button id="next-mod-btn" class="btn btn-primary">Modul ${mod.id + 1} →</button>`
+              : `<button id="go-final-exam-btn" class="btn btn-primary">Latihan 40 Soal →</button>`
           }
         </div>
       </div>
@@ -500,19 +454,16 @@
         state.understoodModules.push(mod.id);
         saveState();
         launchConfetti(100);
-        showToast(`🎉 Keren! Lencana "${mod.badge}" terbuka!`);
+        showToast(`🎉 Modul ${mod.id} selesai dipahami!`);
         const btn = e.currentTarget;
         btn.className = "btn btn-outline";
-        btn.textContent = "✅ Sudah Ditandai Paham";
-        const metaRow = container.querySelector(".module-meta-row");
-        if (metaRow && !metaRow.querySelector(".understood-tag")) {
-          const span = document.createElement("span");
-          span.className = "tag emerald understood-tag";
-          span.textContent = "✅ Sudah Dipahami";
-          metaRow.appendChild(span);
+        btn.textContent = "✓ Sudah Ditandai Paham";
+        const eyebrow = container.querySelector("#mod-eyebrow");
+        if (eyebrow && !eyebrow.textContent.includes("SUDAH PAHAM")) {
+          eyebrow.textContent += " • ✓ SUDAH PAHAM";
         }
       } else {
-        showToast("Modul ini sudah kamu tandai paham 👍");
+        showToast("Modul ini sudah ditandai paham 👍");
       }
     });
 
@@ -537,24 +488,22 @@
           state.moduleQuizBest[moduleId] = pct;
           saveState();
         }
-        if (pct >= 80) {
-          launchConfetti(110);
-        }
+        if (pct >= 80) launchConfetti(110);
 
         mountEl.innerHTML = `
           <div class="quiz-card">
             <div class="quiz-top-bar">
-              <h3 style="margin:0">🎯 Hasil Mini-Quiz Modul ${moduleId}</h3>
-              <span class="tag ${pct >= 80 ? "emerald" : "amber"}">Skor: ${correctCount} / ${questions.length} (${pct}%)</span>
+              <h3 style="margin:0">Hasil Mini-Quiz Modul ${moduleId}</h3>
+              <span class="tag ${pct >= 80 ? "emerald" : "amber"}">${correctCount} / ${questions.length} (${pct}%)</span>
             </div>
-            <p>${
+            <p style="margin-bottom:16px">${
               pct >= 80
-                ? "Mantap banget! Pemahamanmu di modul ini sudah solid buat menghadapi soal UAS."
-                : "Lumayan, tapi masih ada beberapa konsep yang perlu dipoles. Cek lagi pembahasan atau ulangi kuisnya ya!"
+                ? "Mantap! Pemahamanmu di modul ini sudah kuat."
+                : "Masih ada beberapa nomor yang keliru. Yuk cek lagi pembahasannya atau ulangi."
             }</p>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
-              <button id="mq-retry" class="btn btn-primary btn-sm">↺ Ulangi Mini-Quiz</button>
-              <button id="mq-review" class="btn btn-outline btn-sm">👀 Lihat Pembahasan Nomor 1</button>
+              <button id="mq-retry" class="btn btn-primary btn-sm">Ulangi Mini-Quiz</button>
+              <button id="mq-review" class="btn btn-outline btn-sm">Lihat Pembahasan</button>
             </div>
           </div>
         `;
@@ -580,15 +529,16 @@
       const showFeedback = hasAnswered || peeked[qIdx];
       const isOk = chosen === q.correctIndex;
       const letters = ["A", "B", "C", "D"];
+      const progPct = Math.round(((qIdx + 1) / questions.length) * 100);
 
       mountEl.innerHTML = `
         <div class="quiz-card">
           <div class="quiz-top-bar">
-            <div>
-              <strong>⚡ Mini-Quiz Langsung Pembahasan (${questions.length} Soal)</strong>
-              <span class="tag" style="margin-left:8px">${q.category}</span>
-            </div>
-            <span class="muted-sm">Soal ${qIdx + 1} / ${questions.length}</span>
+            <strong>Mini-Quiz (${qIdx + 1}/${questions.length})</strong>
+            <span class="tag">${q.category}</span>
+          </div>
+          <div class="quiz-progress-line">
+            <div class="quiz-progress-fill" style="width:${progPct}%"></div>
           </div>
 
           <div class="quiz-q-text">${q.question}</div>
@@ -617,10 +567,10 @@
             <div class="feedback-panel ${hasAnswered ? (isOk ? "ok" : "nope") : "ok"}">
               <div class="feedback-title">${
                 !hasAnswered
-                  ? "👁️ Kunci &amp; Pembahasan:"
+                  ? "Kunci &amp; Pembahasan"
                   : isOk
-                  ? "🎉 Tepat sekali! Pemahamanmu pas."
-                  : "💡 Hampir! Ini memang jebakan klasik di ujian, yuk cek alasannya:"
+                  ? "🎉 Tepat sekali!"
+                  : "Belum tepat — ini pembahasannya:"
               }</div>
               <div>${q.explanation}</div>
             </div>
@@ -633,15 +583,15 @@
               <button id="mq-prev" class="btn btn-outline btn-sm" ${qIdx === 0 ? "disabled" : ""}>← Sebelumnya</button>
               ${
                 !showFeedback
-                  ? `<button id="mq-peek" class="btn btn-outline btn-sm">👁️ Intip Pembahasan</button>`
+                  ? `<button id="mq-peek" class="btn btn-outline btn-sm">Intip Pembahasan</button>`
                   : ""
               }
             </div>
-            <div style="display:flex;gap:8px">
+            <div>
               ${
                 qIdx < questions.length - 1
-                  ? `<button id="mq-next" class="btn btn-primary btn-sm">Soal Berikutnya →</button>`
-                  : `<button id="mq-finish" class="btn btn-emerald btn-sm" ${answers.some((a) => a === null) ? "disabled" : ""}>Selesai &amp; Lihat Skor →</button>`
+                  ? `<button id="mq-next" class="btn btn-primary btn-sm">Berikutnya →</button>`
+                  : `<button id="mq-finish" class="btn btn-emerald btn-sm" ${answers.some((a) => a === null) ? "disabled" : ""}>Lihat Skor →</button>`
               }
             </div>
           </div>
@@ -679,10 +629,9 @@
   }
 
   // =========================================================
-  // Mock Exam 40/30 Soal & Review Soal Salah
+  // Latihan & Simulasi UAS (Collapsible Navigator + Calm Flow)
   // =========================================================
   function pick30Proportional(all40) {
-    // Ambil proporsional sesuai kisi-kisi: 8 DP(M6), 8 Greedy/Graf(M4+M5), 6 D&C(M3), 8 Pra-UTS(M1+M2) -> 30 soal
     const take = (modId, n) => all40.filter((q) => q.moduleId === modId).slice(0, n);
     return [
       ...take(1, 5),
@@ -698,30 +647,26 @@
     const wrongCount = state.wrongQuestionIds.length;
     container.innerHTML = String.raw`
       <div class="module-header">
-        <div class="module-meta-row">
-          <span class="tag emerald">40 Soal (Opsi 30 Soal Tersedia)</span>
-          <span class="tag rose">Sesuai Bobot Kisi-Kisi</span>
-          ${state.bestExamPct !== null ? `<span class="tag amber">Skor Tertinggi: ${state.bestExamPct}%</span>` : ""}
-        </div>
-        <h1>📝 Latihan &amp; Simulasi UAS DAA</h1>
+        <div class="eyebrow">Evaluasi UAS • Feedback Langsung</div>
+        <h1>Latihan &amp; Simulasi UAS</h1>
         <p class="muted" style="margin:0">
-          Berisi $40$ soal pilihan ganda (fokus pasca-UTS: DP/HMM terbanyak, Greedy &amp; Graf, Divide &amp; Conquer, serta Operasi Elementer &amp; ringkas pra-UTS). Secara default kamu langsung melihat <strong>benar/salah &amp; pembahasan</strong> tiap klik jawaban!
+          Soal disusun sesuai bobot kisi-kisi (DP/HMM terbanyak, Greedy &amp; Graf, Divide &amp; Conquer, serta Operasi Elementer &amp; Pra-UTS).
         </p>
       </div>
 
       <div class="module-grid">
         <div class="section-card" style="margin:0">
-          <h2>⚡ Latihan 40 Soal (Feedback Langsung)</h2>
-          <p>Klik jawaban langsung keluar status <strong>Benar / Belum Tepat</strong> beserta pembahasan lengkapnya. Ada juga tombol <em>Intip Pembahasan</em> kapan saja.</p>
+          <h2>Latihan Feedback Langsung</h2>
+          <p>Setiap klik jawaban langsung memunculkan benar/salah dan pembahasan lengkapnya.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button id="start-practice-40-btn" class="btn btn-primary">Mulai 40 Soal (Kisi-Kisi)</button>
-            <button id="start-practice-30-btn" class="btn btn-outline">Mulai 30 Soal (Cepat)</button>
+            <button id="start-practice-40-btn" class="btn btn-primary">Mulai 40 Soal</button>
+            <button id="start-practice-30-btn" class="btn btn-outline">Mulai 30 Soal</button>
           </div>
         </div>
 
         <div class="section-card" style="margin:0">
-          <h2>⏱️ Exam Mode (Simulasi Timer 60 Menit)</h2>
-          <p>Untuk tes ketahanan menjelang ujian: timer $60$ menit dan penanda ragu-ragu. Kunci dan pembahasan dibuka setelah selesai semua.</p>
+          <h2>Exam Mode (Timer 60 Menit)</h2>
+          <p>Simulasi ujian tanpa bocoran kunci di tengah jalan; pembahasan muncul setelah dikumpulkan.</p>
           <button id="start-exam-40-btn" class="btn btn-emerald">Mulai Exam Mode (40 Soal)</button>
         </div>
       </div>
@@ -729,10 +674,10 @@
       ${
         wrongCount > 0
           ? `
-        <div class="section-card" style="margin-top:20px">
-          <h2>🔁 Mode Review Soal Salah (${wrongCount} Soal Tersimpan)</h2>
-          <p>Ulangi khusus ${wrongCount} soal yang sempat keliru sampai semuanya hijau!</p>
-          <button id="start-wrong-btn" class="btn btn-outline">Latih Ulang ${wrongCount} Soal Salah</button>
+        <div class="section-card" style="margin-top:18px">
+          <h2>Review Soal Salah (${wrongCount} Tersimpan)</h2>
+          <p>Ulangi khusus soal yang sempat keliru sampai semuanya paham.</p>
+          <button id="start-wrong-btn" class="btn btn-outline">Latih Ulang ${wrongCount} Soal</button>
         </div>
       `
           : ""
@@ -740,13 +685,13 @@
     `;
 
     container.querySelector("#start-practice-40-btn")?.addEventListener("click", () =>
-      runExamSession(container, window.DAA_MOCK_EXAM, "practice", "Latihan 40 Soal — Feedback Langsung")
+      runExamSession(container, window.DAA_MOCK_EXAM, "practice", "Latihan UAS 40 Soal")
     );
     container.querySelector("#start-practice-30-btn")?.addEventListener("click", () =>
-      runExamSession(container, pick30Proportional(window.DAA_MOCK_EXAM), "practice", "Latihan 30 Soal — Feedback Langsung")
+      runExamSession(container, pick30Proportional(window.DAA_MOCK_EXAM), "practice", "Latihan UAS 30 Soal")
     );
     container.querySelector("#start-exam-40-btn")?.addEventListener("click", () =>
-      runExamSession(container, window.DAA_MOCK_EXAM, "exam", "Simulasi UAS — Exam Mode (40 Soal)")
+      runExamSession(container, window.DAA_MOCK_EXAM, "exam", "Exam Mode (40 Soal)")
     );
     container.querySelector("#start-wrong-btn")?.addEventListener("click", () => startWrongReview(container));
     renderMath(container);
@@ -759,7 +704,7 @@
     ];
     const filtered = allQ.filter((q) => state.wrongQuestionIds.includes(q.id));
     if (filtered.length === 0) {
-      showToast("Semua soal salah sudah berhasil kamu bereskan! 🎉");
+      showToast("Semua soal salah sudah beres! 🎉");
       renderMockExamSetup(container);
       return;
     }
@@ -771,6 +716,7 @@
     const answers = new Array(questions.length).fill(null);
     const peeked = new Array(questions.length).fill(false);
     const flagged = new Array(questions.length).fill(false);
+    let navOpen = false;
     let submitted = false;
     let secondsLeft = mode === "exam" ? 60 * 60 : null;
     let timerHandle = null;
@@ -786,7 +732,7 @@
         if (tEl) {
           const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
           const s = String(secondsLeft % 60).padStart(2, "0");
-          tEl.textContent = `⏱️ ${m}:${s}`;
+          tEl.textContent = `⏱ ${m}:${s}`;
         }
         if (secondsLeft <= 0) {
           clearInterval(timerHandle);
@@ -828,33 +774,31 @@
 
       container.innerHTML = `
         <div class="module-header">
-          <div class="module-meta-row">
-            <span class="tag ${pct >= 80 ? "emerald" : "amber"}">Skor Akhir: ${correct} / ${questions.length} (${pct}%)</span>
-          </div>
-          <h1>${pct >= 80 ? "🎉 Luar Biasa! Kamu Siap Hadapi UAS!" : "📊 Hasil Simulasi Selesai"}</h1>
-          <p class="muted" style="margin:0">${
+          <div class="eyebrow">Hasil Evaluasi • ${correct} dari ${questions.length} Benar (${pct}%)</div>
+          <h1>${pct >= 80 ? "🎉 Mantap! Kamu Siap UAS!" : "Ringkasan Hasil Latihan"}</h1>
+          <p class="muted" style="margin:0 0 16px">${
             pct >= 80
-              ? "Skor kamu tembus 80%+! Tinggal review singkat di Halaman Hafalan sebelum ujian."
-              : "Cek tabel pemetaan di bawah untuk melihat modul mana yang masih perlu kamu baca ulang sebentar."
+              ? "Skor tembus 80%+. Tinggal buka Halaman Hafalan untuk review akhir."
+              : "Cek rincian per modul di bawah untuk melihat topik yang perlu dibaca ulang."
           }</p>
-          <div class="hero-actions">
-            <button id="res-back-setup" class="btn btn-primary">← Kembali ke Menu Simulasi</button>
-            ${state.wrongQuestionIds.length > 0 ? `<button id="res-retry-wrong" class="btn btn-outline">🔁 Review ${state.wrongQuestionIds.length} Soal Salah</button>` : ""}
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button id="res-back-setup" class="btn btn-primary btn-sm">Kembali ke Menu</button>
+            ${state.wrongQuestionIds.length > 0 ? `<button id="res-retry-wrong" class="btn btn-outline btn-sm">Review ${state.wrongQuestionIds.length} Soal Salah</button>` : ""}
           </div>
         </div>
 
-        <div class="section-card">
-          <h2>📈 Rincian Skor per Modul</h2>
+        <section class="module-section">
+          <h2>Rincian per Modul</h2>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Modul</th><th>Benar</th><th>Persentase</th></tr></thead>
               <tbody>${breakdown}</tbody>
             </table>
           </div>
-        </div>
+        </section>
 
-        <div class="section-card">
-          <h2>📝 Pembahasan Lengkap Setiap Soal</h2>
+        <section class="module-section">
+          <h2>Pembahasan Soal</h2>
           ${questions
             .map((q, i) => {
               const userAns = answers[i];
@@ -863,19 +807,19 @@
               return `
                 <div class="feedback-panel ${isOk ? "ok" : "nope"}" style="margin-bottom:14px">
                   <div class="feedback-title">
-                    Soal ${i + 1} (Modul ${q.moduleId} • ${q.category}) — ${isOk ? "✅ Benar" : "❌ Belum Tepat"}
+                    Soal ${i + 1} (Modul ${q.moduleId} • ${q.category}) — ${isOk ? "Benar" : "Belum Tepat"}
                   </div>
                   <div style="margin-bottom:8px">${q.question}</div>
-                  <div style="font-size:0.88rem;margin-bottom:8px">
+                  <div style="font-size:0.87rem;margin-bottom:8px">
                     Jawabanmu: <strong>${userAns !== null ? `${letters[userAns]}. ${q.options[userAns]}` : "Tidak dijawab"}</strong><br>
                     Kunci Benar: <strong>${letters[q.correctIndex]}. ${q.options[q.correctIndex]}</strong>
                   </div>
-                  <div style="font-size:0.9rem">${q.explanation}</div>
+                  <div style="font-size:0.89rem">${q.explanation}</div>
                 </div>
               `;
             })
             .join("")}
-        </div>
+        </section>
       `;
 
       container.querySelector("#res-back-setup")?.addEventListener("click", () => renderMockExamSetup(container));
@@ -889,6 +833,7 @@
       const showImmediate = mode === "practice" && (chosen !== null || peeked[idx]);
       const letters = ["A", "B", "C", "D"];
       const mStr = secondsLeft !== null ? `${String(Math.floor(secondsLeft / 60)).padStart(2, "0")}:${String(secondsLeft % 60).padStart(2, "0")}` : "";
+      const progPct = Math.round(((idx + 1) / questions.length) * 100);
 
       container.innerHTML = `
         <div class="quiz-card" style="margin-top:0">
@@ -897,29 +842,40 @@
               <strong>${title}</strong>
               <span class="tag" style="margin-left:8px">Modul ${q.moduleId} • ${q.category}</span>
             </div>
-            <div style="display:flex;gap:10px;align-items:center">
-              ${mode === "exam" ? `<span id="exam-timer" class="tag amber">⏱️ ${mStr}</span>` : ""}
+            <div style="display:flex;gap:8px;align-items:center">
+              ${mode === "exam" ? `<span id="exam-timer" class="tag amber">⏱ ${mStr}</span>` : ""}
+              <button id="ex-toggle-nav" class="btn btn-outline btn-sm">Soal ${idx + 1}/${questions.length} ${navOpen ? "▴" : "▾"}</button>
               <button id="ex-quit" class="btn btn-outline btn-sm">Keluar</button>
             </div>
           </div>
 
-          <div class="exam-nav-grid">
-            ${questions
-              .map((_, i) => {
-                let cls = "exam-num-btn";
-                if (i === idx) cls += " current";
-                if (flagged[i]) cls += " flagged";
-                else if (answers[i] !== null) {
-                  if (mode === "practice") {
-                    cls += answers[i] === questions[i].correctIndex ? " res-ok" : " res-wrong";
-                  } else {
-                    cls += " answered";
-                  }
-                }
-                return `<button class="${cls}" data-jump="${i}">${i + 1}</button>`;
-              })
-              .join("")}
+          <div class="quiz-progress-line">
+            <div class="quiz-progress-fill" style="width:${progPct}%"></div>
           </div>
+
+          ${
+            navOpen
+              ? `
+            <div class="exam-nav-grid">
+              ${questions
+                .map((_, i) => {
+                  let cls = "exam-num-btn";
+                  if (i === idx) cls += " current";
+                  if (flagged[i]) cls += " flagged";
+                  else if (answers[i] !== null) {
+                    if (mode === "practice") {
+                      cls += answers[i] === questions[i].correctIndex ? " res-ok" : " res-wrong";
+                    } else {
+                      cls += " answered";
+                    }
+                  }
+                  return `<button class="${cls}" data-jump="${i}">${i + 1}</button>`;
+                })
+                .join("")}
+            </div>
+          `
+              : ""
+          }
 
           <div class="quiz-q-text"><strong>${idx + 1}.</strong> ${q.question}</div>
 
@@ -949,10 +905,10 @@
             <div class="feedback-panel ${chosen !== null ? (chosen === q.correctIndex ? "ok" : "nope") : "ok"}">
               <div class="feedback-title">${
                 chosen === null
-                  ? "👁️ Kunci &amp; Pembahasan:"
+                  ? "Kunci &amp; Pembahasan"
                   : chosen === q.correctIndex
                   ? "🎉 Tepat sekali!"
-                  : "💡 Belum tepat — yuk cek pembahasannya di bawah:"
+                  : "Belum tepat — ini pembahasannya:"
               }</div>
               <div>${q.explanation}</div>
             </div>
@@ -963,20 +919,25 @@
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px;flex-wrap:wrap">
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button id="ex-prev" class="btn btn-outline btn-sm" ${idx === 0 ? "disabled" : ""}>← Sebelumnya</button>
-              <button id="ex-flag" class="btn btn-outline btn-sm">${flagged[idx] ? "★ Ragu-ragu" : "☆ Tandai Ragu"}</button>
+              <button id="ex-flag" class="btn btn-outline btn-sm">${flagged[idx] ? "★ Ragu" : "☆ Tandai"}</button>
               ${
                 mode === "practice" && !showImmediate
-                  ? `<button id="ex-peek" class="btn btn-outline btn-sm">👁️ Intip Pembahasan</button>`
+                  ? `<button id="ex-peek" class="btn btn-outline btn-sm">Intip Pembahasan</button>`
                   : ""
               }
             </div>
             <div style="display:flex;gap:8px">
               ${idx < questions.length - 1 ? `<button id="ex-next" class="btn btn-primary btn-sm">Berikutnya →</button>` : ""}
-              <button id="ex-submit" class="btn btn-emerald btn-sm">Kumpulkan &amp; Nilai (${answers.filter((a) => a !== null).length}/${questions.length})</button>
+              <button id="ex-submit" class="btn btn-emerald btn-sm">Nilai (${answers.filter((a) => a !== null).length}/${questions.length})</button>
             </div>
           </div>
         </div>
       `;
+
+      container.querySelector("#ex-toggle-nav")?.addEventListener("click", () => {
+        navOpen = !navOpen;
+        drawQuestion();
+      });
 
       container.querySelectorAll("[data-jump]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1016,25 +977,8 @@
   }
 
   // =========================================================
-  // Cheat Sheet Drawer & Mobile Sidebar
+  // Mobile Sidebar
   // =========================================================
-  function openCheatsheet() {
-    const drawer = document.getElementById("cheatsheet-drawer");
-    const bd = document.getElementById("cheatsheet-backdrop");
-    const body = document.getElementById("cheatsheet-body");
-    if (body) {
-      body.innerHTML = window.DAA_CHEATSHEET;
-      renderMath(body);
-    }
-    drawer?.classList.remove("hidden");
-    bd?.classList.remove("hidden");
-  }
-
-  function closeCheatsheet() {
-    document.getElementById("cheatsheet-drawer")?.classList.add("hidden");
-    document.getElementById("cheatsheet-backdrop")?.classList.add("hidden");
-  }
-
   function openMobileSidebar() {
     document.getElementById("sidebar")?.classList.add("open");
     document.getElementById("sidebar-backdrop")?.classList.remove("hidden");
@@ -1064,13 +1008,10 @@
       navigateTo("mock-exam");
       closeMobileSidebar();
     });
-    document.getElementById("nav-cheatsheet")?.addEventListener("click", () => {
+    document.getElementById("mobile-hafalan-btn")?.addEventListener("click", () => {
+      navigateTo("hafalan");
       closeMobileSidebar();
-      openCheatsheet();
     });
-    document.getElementById("mobile-cheatsheet-btn")?.addEventListener("click", openCheatsheet);
-    document.getElementById("close-cheatsheet-btn")?.addEventListener("click", closeCheatsheet);
-    document.getElementById("cheatsheet-backdrop")?.addEventListener("click", closeCheatsheet);
 
     document.getElementById("menu-toggle-btn")?.addEventListener("click", openMobileSidebar);
     document.getElementById("sidebar-backdrop")?.addEventListener("click", closeMobileSidebar);
