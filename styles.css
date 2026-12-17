@@ -635,6 +635,7 @@ td strong {
   border-radius: var(--radius);
   padding: 22px 24px;
   margin-bottom: 18px;
+  min-width: 0;
 }
 
 .section-card h2 {
@@ -656,6 +657,7 @@ td strong {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 15px 17px;
+  min-width: 0;
 }
 
 .concept-card-title {
@@ -688,6 +690,7 @@ td strong {
   padding: 15px 17px;
   border: 1px solid var(--border);
   background: var(--card);
+  min-width: 0;
 }
 
 .compare-box.good {
@@ -741,6 +744,7 @@ td strong {
   border-top: 1px solid var(--border);
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
+  min-width: 0;
 }
 
 .callout-title {
@@ -1019,6 +1023,21 @@ tr:last-child td {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 20px 22px;
+  min-width: 0;
+}
+
+/* Global KaTeX Display-Math Containment inside Narrow Cards */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 4px 0;
+  margin: 0.6em 0;
+}
+
+.compare-box .katex-display,
+.concept-card .katex-display {
+  font-size: 0.88em;
 }
 
 .hafalan-card-top {
