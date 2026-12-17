@@ -300,8 +300,8 @@
     let blurMode = false;
 
     const cats = [
-      { id: "all", label: "Semua (10)" },
-      { id: "operasi", label: "Operasi Elementer" },
+      { id: "all", label: `Semua (${window.DAA_HAFALAN.length})` },
+      { id: "operasi", label: "Operasi & Kasus" },
       { id: "asimtotik", label: "Asimtotik & Rekurensi" },
       { id: "dnc", label: "Divide & Conquer" },
       { id: "greedy-graf", label: "Greedy & Graf" },

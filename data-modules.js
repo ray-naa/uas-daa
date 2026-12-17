@@ -43,7 +43,55 @@ window.DAA_MODULES = [
 </div>`
       },
       {
-        title: "2. Ringkas Notasi O, Ω, dan Θ",
+        title: "2. Best Case, Average Case & Worst Case",
+        html: String.raw`
+<p>Cara paling gampang membedakannya: bayangkan kamu sedang <strong>mencari 1 nama di daftar berisi $n$ orang</strong> (di mana $n$ adalah jumlah elemen masukan):</p>
+<div class="concept-grid">
+  <div class="concept-card">
+    <div class="concept-card-title">🍀 Best Case (Paling Hoki)</div>
+    <p>Inputnya paling menguntungkan sehingga langsung ketemu di <strong>posisi pertama</strong> tanpa perlu memeriksa sisa data.</p>
+  </div>
+  <div class="concept-card">
+    <div class="concept-card-title">⚖️ Average Case (Rata-Rata)</div>
+    <p>Inputnya <strong>acak</strong> sehingga rata-rata ketemu di <strong>tengah-tengah</strong> (bergantung distribusi probabilitas input).</p>
+  </div>
+  <div class="concept-card">
+    <div class="concept-card-title">💀 Worst Case (Paling Sial)</div>
+    <p>Inputnya paling menyusahkan sehingga berada di <strong>posisi terakhir</strong> atau <strong>tidak ditemukan sama sekali</strong> (memberi jaminan batas aman).</p>
+  </div>
+</div>
+<h3>Cara Menentukan dari Kode (2 Langkah)</h3>
+<ol>
+  <li><strong>Cek apakah kodenya bisa berhenti cepat</strong> (ada <code>return</code>, <code>break</code>, atau <code>while</code> yang tergantung isi data): jika <strong>TIDAK BISA</strong> berhenti cepat (misal <code>for i &lt;- 1 to n</code> biasa tanpa <code>break</code>), maka <strong>Best = Average = Worst</strong> (semuanya sama).</li>
+  <li><strong>Jika BISA berhenti cepat:</strong> bayangkan input paling hoki yang membuat loop langsung berhenti (<em>Best Case</em>) dan input paling sial yang memaksa loop jalan sampai habis (<em>Worst Case</em>).</li>
+</ol>
+<pre class="code-block">for i &lt;- 1 to n do
+    if arr[i] == target then return i    // bisa berhenti cepat!
+return -1</pre>
+<p>Pada <strong>Linear Search</strong> di atas: <strong>Best Case</strong> terjadi saat <code>target</code> ada di <code>arr[1]</code> $\implies$ $O(1)$; <strong>Worst Case</strong> saat <code>target</code> tidak ada di array $\implies$ $O(n)$; dan <strong>Average Case</strong> rata-rata memeriksa $\frac{n}{2}$ elemen $\implies$ $O(n)$ (di mana $n$ adalah panjang array).</p>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Algoritma</th><th>Best Case</th><th>Average Case</th><th>Worst Case</th><th>Penyebab Best vs Worst</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Linear Search</strong></td><td>$O(1)$</td><td>$O(n)$</td><td>$O(n)$</td><td>Best: di awal. Worst: di akhir / tidak ada.</td></tr>
+      <tr><td><strong>Binary Search</strong></td><td>$O(1)^*$</td><td>$O(\log n)$</td><td>$O(\log n)$</td><td>Best: pas di tengah (*versi tanpa cek <code>==</code> di Brassard tetap $\Theta(\log n)$).</td></tr>
+      <tr><td><strong>Insertion Sort</strong></td><td><strong>$O(n)$</strong></td><td>$O(n^2)$</td><td><strong>$O(n^2)$</strong></td><td><strong>Best:</strong> sudah terurut. <strong>Worst:</strong> terurut terbalik.</td></tr>
+      <tr><td><strong>Selection Sort</strong></td><td>$O(n^2)$</td><td>$O(n^2)$</td><td>$O(n^2)$</td><td>Selalu sama (tetap cek semua elemen).</td></tr>
+      <tr><td><strong>Merge Sort</strong></td><td>$O(n \log n)$</td><td>$O(n \log n)$</td><td>$O(n \log n)$</td><td>Selalu sama (selalu belah $2$ seimbang).</td></tr>
+      <tr><td><strong>Heapsort</strong></td><td>$O(n \log n)$</td><td>$O(n \log n)$</td><td>$O(n \log n)$</td><td>Selalu terjamin $O(n \log n)$.</td></tr>
+      <tr><td><strong>Quicksort</strong></td><td>$O(n \log n)$</td><td><strong>$O(n \log n)$</strong></td><td><strong>$O(n^2)$</strong></td><td><strong>Worst:</strong> pivot selalu terkecil/terbesar (misal data terurut &amp; pivot elemen pertama).</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="callout callout-intuition">
+  <div class="callout-title">💡 Ingat 2 Favorit Dosen di Pilgan</div>
+  <p style="margin:0"><strong>1) Insertion Sort:</strong> Best <strong>$O(n)$</strong>, Worst <strong>$O(n^2)$</strong>. &nbsp;|&nbsp; <strong>2) Quicksort:</strong> Average <strong>$O(n \log n)$</strong>, Worst <strong>$O(n^2)$</strong>.</p>
+</div>`
+      },
+      {
+        title: "3. Ringkas Notasi O, Ω, dan Θ",
         html: String.raw`
 <p>Gunakan analogi waktu jalan kaki ke kampus tepat <strong>15 menit</strong> untuk membedakan ketiganya dalam sekejap:</p>
 <div class="concept-grid">
@@ -70,7 +118,7 @@ window.DAA_MODULES = [
                                           ini Θ</pre>`
       },
       {
-        title: "3. Hierarki, Fungsi Menyamar & Hitung Loop Cepat",
+        title: "4. Hierarki, Fungsi Menyamar & Hitung Loop Cepat",
         html: String.raw`
 <p>Berikut bentuk "menyamar" yang paling sering menjebak di pilihan ganda dan pola loop yang wajib langsung terbaca:</p>
 <div class="table-wrap">
@@ -469,6 +517,22 @@ window.DAA_HAFALAN = [
         <li><strong>Barometer Instruction:</strong> Instruksi kunci di loop terdalam (contoh: tes <code>while</code> di Insertion Sort).</li>
         <li><strong>Gugur Saat:</strong> Angka sangat besar (<em>large integers</em>) atau presisi riil ekstrem.</li>
         <li><strong>Fibonacci Iteratif:</strong> Unit-cost $\mathbf{\Theta(n)}$, tetapi bit-cost $\mathbf{\Theta(n^2)}$ (karena $f_n \approx \phi^n$ punya $\Theta(n)$ bit, di mana $n$ indeks suku).</li>
+      </ul>`
+  },
+  {
+    id: "h-cases",
+    cat: "operasi",
+    catLabel: "Best / Avg / Worst",
+    title: "Best, Average & Worst Case + Tabel Sorting/Search",
+    formula: String.raw`
+      <ul>
+        <li><strong>Aturan Kode:</strong> Tidak ada <code>break</code>/<code>return</code>/<code>while</code> bersyarat $\implies$ <strong>Best = Avg = Worst</strong>. Ada berhenti cepat $\implies$ cek input paling hoki vs paling sial.</li>
+        <li><strong>Linear Search:</strong> Best <strong>$O(1)$</strong> | Avg $O(n)$ | Worst $O(n)$.</li>
+        <li><strong>Binary Search:</strong> Best $O(1)^*$ (tanpa cek <code>==</code> di Brassard: $\Theta(\log n)$) | Avg &amp; Worst <strong>$O(\log n)$</strong>.</li>
+        <li><strong>Insertion Sort:</strong> Best <strong>$O(n)$</strong> (sudah terurut) | Avg &amp; Worst <strong>$O(n^2)$</strong> (terbalik).</li>
+        <li><strong>Selection Sort:</strong> Selalu <strong>$O(n^2)$</strong> di semua kasus.</li>
+        <li><strong>Merge Sort &amp; Heapsort:</strong> Selalu <strong>$O(n \log n)$</strong> di semua kasus.</li>
+        <li><strong>Quicksort:</strong> Best &amp; Avg <strong>$O(n \log n)$</strong> | Worst <strong>$O(n^2)$</strong> (data terurut &amp; pivot elemen pertama).</li>
       </ul>`
   },
   {
