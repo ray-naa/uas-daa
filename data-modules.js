@@ -78,6 +78,7 @@ return -1</pre>
       <tr><td><strong>Linear Search</strong></td><td>$O(1)$</td><td>$O(n)$</td><td>$O(n)$</td><td>Best: di awal. Worst: di akhir / tidak ada.</td></tr>
       <tr><td><strong>Binary Search</strong></td><td>$O(1)^*$</td><td>$O(\log n)$</td><td>$O(\log n)$</td><td>Best: pas di tengah (*versi tanpa cek <code>==</code> di Brassard tetap $\Theta(\log n)$).</td></tr>
       <tr><td><strong>Insertion Sort</strong></td><td><strong>$O(n)$</strong></td><td>$O(n^2)$</td><td><strong>$O(n^2)$</strong></td><td><strong>Best:</strong> sudah terurut. <strong>Worst:</strong> terurut terbalik.</td></tr>
+      <tr><td><strong>Bubble Sort</strong></td><td><strong>$O(n)$</strong>*</td><td>$O(n^2)$</td><td><strong>$O(n^2)$</strong></td><td><strong>Best:</strong> sudah terurut (*dengan flag <code>swapped</code>; versi polos tanpa flag tetap $\Theta(n^2)$). <strong>Worst:</strong> terurut terbalik.</td></tr>
       <tr><td><strong>Selection Sort</strong></td><td>$O(n^2)$</td><td>$O(n^2)$</td><td>$O(n^2)$</td><td>Selalu sama (tetap cek semua elemen).</td></tr>
       <tr><td><strong>Merge Sort</strong></td><td>$O(n \log n)$</td><td>$O(n \log n)$</td><td>$O(n \log n)$</td><td>Selalu sama (selalu belah $2$ seimbang).</td></tr>
       <tr><td><strong>Heapsort</strong></td><td>$O(n \log n)$</td><td>$O(n \log n)$</td><td>$O(n \log n)$</td><td>Selalu terjamin $O(n \log n)$.</td></tr>
@@ -530,6 +531,7 @@ window.DAA_HAFALAN = [
         <li><strong>Linear Search:</strong> Best <strong>$O(1)$</strong> | Avg $O(n)$ | Worst $O(n)$.</li>
         <li><strong>Binary Search:</strong> Best $O(1)^*$ (tanpa cek <code>==</code> di Brassard: $\Theta(\log n)$) | Avg &amp; Worst <strong>$O(\log n)$</strong>.</li>
         <li><strong>Insertion Sort:</strong> Best <strong>$O(n)$</strong> (sudah terurut) | Avg &amp; Worst <strong>$O(n^2)$</strong> (terbalik).</li>
+        <li><strong>Bubble Sort:</strong> Best <strong>$O(n)$</strong> (dengan flag <code>swapped</code>; versi polos tanpa flag $\Theta(n^2)$) | Avg &amp; Worst <strong>$O(n^2)$</strong>.</li>
         <li><strong>Selection Sort:</strong> Selalu <strong>$O(n^2)$</strong> di semua kasus.</li>
         <li><strong>Merge Sort &amp; Heapsort:</strong> Selalu <strong>$O(n \log n)$</strong> di semua kasus.</li>
         <li><strong>Quicksort:</strong> Best &amp; Avg <strong>$O(n \log n)$</strong> | Worst <strong>$O(n^2)$</strong> (data terurut &amp; pivot elemen pertama).</li>
